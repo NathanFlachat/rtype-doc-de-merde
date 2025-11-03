@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>RTYPE Guide — Game Documentation</title>
+  <meta name="description" content="Simple game documentation / tutorial — no libraries, single-file." />
+  <style>
+    :root{
+      --bg:#0f1724;
+      --card:#0b1220;
+      --accent:#60a5fa;
+      --muted:#94a3b8;
+      --text:#e6eef8;
+      --glass: rgba(255,255,255,0.03);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial; background:linear-gradient(180deg,#071024 0%, #08112a 100%); color:var(--text);}
+    a{color:inherit;text-decoration:none}
+
+    header{display:flex;align-items:center;gap:16px;padding:18px 20px;border-bottom:1px solid rgba(255,255,255,0.03);position:sticky;top:0;background:linear-gradient(180deg, rgba(11,17,30,0.75), rgba(11,17,30,0.5));backdrop-filter:blur(6px);z-index:40}
+    .logo{display:flex;align-items:center;gap:10px}
+    .logo .dot{width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#7dd3fc);display:inline-block}
+    .title{font-weight:600}
+
+    .container{display:grid;grid-template-columns:320px 1fr;gap:20px;max-width:1200px;margin:18px auto;padding:0 16px}
+
+    nav{background:var(--card);border-radius:12px;padding:14px;height:calc(100vh - 140px);overflow:auto;position:sticky;top:88px}
+    .search{display:flex;gap:8px;margin-bottom:12px}
+    .search input{flex:1;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:var(--glass);color:var(--text)}
+    .search .hint{font-size:13px;color:var(--muted);align-self:center}
+
+    .toc{list-style:none;padding:0;margin:0}
+    .toc a{display:block;padding:8px 10px;border-radius:8px;margin-bottom:6px;color:var(--text);font-size:15px}
+    .toc a:hover{background:rgba(255,255,255,0.02)}
+    .toc a.active{background:linear-gradient(90deg, rgba(96,165,250,0.12), rgba(125,211,252,0.04));border-left:3px solid var(--accent);padding-left:8px}
+    .toc a.hidden{display:none}
+
+    main{padding:18px 20px}
+    section{background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00));border-radius:12px;padding:18px;margin-bottom:18px;border:1px solid rgba(255,255,255,0.03)}
+    section h2{margin-top:0}
+    .placeholder{color:var(--muted)}
+
+    .match{box-shadow:inset 0 0 0 2px rgba(96,165,250,0.06)}
+
+    .meta{font-size:13px;color:var(--muted);margin-bottom:8px}
+
+    footer{padding:18px;text-align:center;color:var(--muted)}
+
+    pre{background:rgba(2,6,23,0.6);padding:12px;border-radius:8px;overflow:auto;border:1px solid rgba(255,255,255,0.03);font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,monospace;font-size:14px}
+    code{background:transparent;padding:0 3px;border-radius:4px}
+    pre code{background:transparent;padding:0}
+
+    .kbd{display:inline-block;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.02);font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,monospace}
+
+    @media(max-width:880px){
+      .container{grid-template-columns:1fr;}
+      nav{height:auto;position:relative;top:0}
+    }
+
+    .count{float:right;color:var(--muted);font-size:13px}
+    .top-btn{position:fixed;right:18px;bottom:18px;background:var(--accent);color:#05263b;padding:10px 12px;border-radius:10px;font-weight:600;border:none;cursor:pointer;box-shadow:0 6px 18px rgba(2,6,23,0.6)}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo"><span class="dot" aria-hidden="true"></span><div class="title">RTYPE Guide — Documentation</div></div>
+  </header>
+
+  <div class="container">
+    <nav aria-label="Table of contents">
+      <div class="search">
+        <input id="search" type="search" placeholder="Search the table of contents (press / to focus)" aria-label="Search the table of contents" />
+        <div class="hint"><span id="matchCount">0</span></div>
+      </div>
+
+      <ul id="toc" class="toc">
+        <li><a href="#getting-started">Getting started</a></li>
+        <li><a href="#installation">Installation</a></li>
+        <li><a href="#architecture">Architecture</a></li>
+        <li><a href="#compilation">Compilation</a></li>
+        <li><a href="#create-manage-entities">Create and Manage entities</a></li>
+        <li><a href="#adding-new-component">Adding new component</a></li>
+        <li><a href="#create-update-systems">Create and Update systems</a></li>
+        <li><a href="#client">Client</a></li>
+        <li><a href="#management-events">Managing events</a></li>
+        <li><a href="#create-scene">Create scene</a></li>
+        <li><a href="#input-handling">Input Handling</a></li>
+        <li><a href="#assets-management">Assets management</a></li>
+      </ul>
+    </nav>
+
+    <main id="content">
+      <section id="getting-started">
+        <div class="meta">Section: Getting started</div>
+        <h2>Getting started</h2>
+        <h3>Overview</h3>
+        <p>This repository contains an engine (ROCKET), a game client and a server. Read <a href="#architecture">Architecture</a>, then <a href="#installation">Installation</a> and <a href="#compilation">Compilation</a> to learn how to build the project.</p>
+        <p>Quick summary: clone the repo, install prerequisites (git, cmake, C++20-capable compiler), then build the binaries using <code>cmake</code>.</p>
+      </section>
+
+      <section id="installation">
+        <div class="meta">Section: Installation</div>
+        <h2>Installation</h2>
+        <p>Prerequisites to build from source:</p>
+        <ul>
+          <li>🔧 <strong>git</strong> — to clone the repository and fetch history.</li>
+          <li>📦 <strong>cmake</strong> 3.24 or newer — required to generate build files.</li>
+          <li>🛠️ A C++ compiler supporting <strong>C++20</strong> (recent gcc, clang, MSVC).</li>
+        </ul>
+        <p>Example to check versions:</p>
+        <pre><code>git --version
+cmake --version
+# for example for gcc
+gcc --version</code></pre>
+      </section>
+
+      <section id="architecture">
+        <div class="meta">Section: Architecture</div>
+        <h2>Architecture</h2>
+        <p>Quick overview of the project composition — three main parts:</p>
+        <ul>
+          <li><strong>ROCKET Engine</strong> — <em>Regressions On Commit Keeping Engineers Tired</em>. Core engine that encapsulates multiple features: networking, GUI rendering, scene management, JSON parser, etc.</li>
+          <li><strong>Client</strong> — the game client to play <em>r-type</em> in singleplayer or multiplayer. Contains the main game loop, rendering, input and local game logic.</li>
+          <li><strong>Server</strong> — server that manages game state and serves clients. Responsible for authority, synchronization and server-side game logic.</li>
+        </ul>
+        <p class="placeholder">The following sections detail each part and how to build / run them.</p>
+      </section>
+
+      <section id="compilation">
+        <div class="meta">Section: Compilation</div>
+        <h2>Compilation</h2>
+        <p>Steps to clone and build the project from the repository root:</p>
+        <pre><code># clone the repository
+git clone git@github.com:lszsrd/r-type
+cd r-type
+
+# generate and build (Unix-like)
+cmake -S src -B build ; cmake --build build --config Release -j8
+
+# On Windows with Visual Studio:
+# cmake -S src -B build -G "Visual Studio 17 2022" -A x64
+# cmake --build build --config Release
+</code></pre>
+        <p>Binaries will be produced in <code>build/bin</code> (or <code>build/bin/Release</code> on Windows). Move them where you like (e.g. your desktop) to run the executables conveniently.</p>
+      </section>
+
+      <section id="create-manage-entities">
+        <div class="meta">Section: Create and Manage entities</div>
+        <h2>Create and Manage entities</h2>
+        <p>Creating an entity and linking components is done by creating a <code>rocket::Entity</code> object and assigning components via methods on that object. Example:</p>
+        <pre><code>// assign a component to an entity
+      rocket::Entity e = entityManager.createEntity();
+      e.assignComponent&lt;ComponentType&gt;();
+      </code></pre>
+
+        <p>If you need to destroy an entity from inside a system (e.g. the entity dies), call the ECS destroy function:</p>
+        <pre><code>// destroy an entity via the engine ECS
+      _engine.ecs().destroyEntity(e);
+      </code></pre>
+
+        <p><strong>Warning:</strong> do not destroy an entity while another part of the system is still updating its components — this may cause attempts to access dead components and lead to crashes. A common pattern is to collect entities to remove in a temporary container and destroy them after the main update loop.</p>
+
+        <h3>Example — deferred destruction (LifetimeSystem)</h3>
+        <pre><code>void LifetimeSystem::update(float dt)
+      {
+          std::unordered_set&lt;EntityManager::Entity&gt; toKill; // temporary set of entities to remove
+
+          for (auto e : entities) {
+              auto &lifetime = _engine.ecs().getComponent&lt;Component::Lifetime&gt;(e);
+
+              lifetime.ttl -= dt;
+              if (lifetime.ttl <= 0.0f) {
+                  toKill.insert(e);
+              }
+          }
+
+          // destroy after updating all entities to avoid invalid access
+          for (auto e : toKill) {
+              _engine.ecs().destroyEntity(e);
+          }
+      }
+      </code></pre>
+
+      </section>
+
+      <section id="adding-new-component">
+        <div class="meta">Section: Adding new component</div>
+        <h2>Adding new component</h2>
+        <p>Components are simple data structures. Keep them lightweight and focused on a single responsibility (e.g. velocity, position, sprite, gravity).</p>
+
+        <h3>Example InitSignature</h3>
+        <p>Your <code>initSignature</code> typically looks like this:</p>
+        <pre><code>void IntegrateSystem::initSignature(void) {
+    _engine.ecs().registerComponent&lt;ECS::Component::Velocity&gt;();
+    _engine.ecs().registerComponent&lt;ECS::Component::Transform2D&gt;();
+    _engine.ecs().registerComponent&lt;ECS::Component::Speed&gt;();
+
+    _sig = makeSignature&lt;ECS::Component::Speed, ECS::Component::Velocity, ECS::Component::Transform2D&gt;(_engine.ecs());
+}
+</code></pre>
+
+        <h3>Creating a component</h3>
+        <p>Creating a component is as simple as declaring a struct that holds data. Example:</p>
+        <pre><code>namespace ECS { namespace Component {
+
+struct Speed {
+    float x{1.0f};
+    float y{1.0f};
+};
+
+} }
+</code></pre>
+
+        <p>Best practices:</p>
+        <ul>
+          <li>Keep components small and trivial — no heavy business logic.</li>
+          <li>Use simple types (float, int, small arrays, string views) to minimize copying and fragmentation.</li>
+          <li>If a component needs behavior (e.g. serialization), put that outside the struct or provide helpers/utilities.</li>
+        </ul>
+      </section>
+
+      <section id="create-update-systems">
+        <div class="meta">Section: Create and Update systems</div>
+        <h2>Create and Update systems</h2>
+        <p><strong>Systems</strong> contain logic that operates on entities which have a set of components. Here is a guide to create and update your own systems.</p>
+
+        <h3>CREATING YOUR OWN SYSTEM</h3>
+        <p>You can scaffold a system automatically using the <code>create_system &lt;systemName&gt;</code> script. It will create two files: a header with the class definition and a source file with the functions required by the system.</p>
+
+        <h4>InitSignature()</h4>
+        <p>In <code>InitSignature()</code> register the required components and build the system signature. Example:</p>
+        <pre><code>// register required components
+_engine.ecs().registerComponent&lt;ECS::Component::Velocity&gt;();
+_engine.ecs().registerComponent&lt;ECS::Component::Speed&gt;();
+_engine.ecs().registerComponent&lt;ECS::Component::Transform2D&gt;();
+
+// create the system signature (entities having these components will be tracked)
+_sig = makeSignature&lt;ECS::Component::Velocity, ECS::Component::Speed, ECS::Component::Transform2D&gt;(_engine.ecs());
+</code></pre>
+
+        <h4>Update()</h4>
+        <p>The <code>Update()</code> method iterates over entities matching the signature and reads/updates the required components. Example:</p>
+        <pre><code>void IntegrateSystem::update(float dt)
+{
+    for (auto e : entities) {
+        const auto &velocity = _engine.ecs().getComponent&lt;ECS::Component::Velocity&gt;(e);
+        const auto &speed    = _engine.ecs().getComponent&lt;ECS::Component::Speed&gt;(e);
+        auto       &transform= _engine.ecs().getComponent&lt;ECS::Component::Transform2D&gt;(e);
+
+        transform.x += velocity.vx * speed.x * dt;
+        transform.y += velocity.vy * speed.y * dt;
+    }
+}
+</code></pre>
+
+        <p>Notes:</p>
+        <ul>
+          <li>Components must remain light (pure data) and free of heavy logic.</li>
+          <li>The signature (<code>makeSignature</code>) automatically determines which entities are affected by your system.</li>
+          <li>Consider access safety when multiple systems might mutate the same component concurrently (ordering or synchronization may be needed).</li>
+        </ul>
+      </section>
+
+      <section id="client">
+        <div class="meta">Section: Client</div>
+        <h2>Client</h2>
+        <p class="placeholder">The client binary runs the game (singleplayer or connected to a server). Simple way to start a game:</p>
+        <h3>Usage</h3>
+        <p>Start a server first (see <a href="#network">Network</a>), then start the client.</p>
+        <pre><code># start the server (from repo root)
+./build/bin/r-type_server &lt;port&gt;
+
+# then start the client (from repo root)
+./build/bin/r-type_client
+</code></pre>
+        <p>On Windows: use <code>build\bin\Release\r-type_server.exe</code> and <code>build\bin\Release\r-type_client.exe</code> if you generated a Release build with Visual Studio.</p>
+        <p>If you want to run in local singleplayer mode, check whether the client exposes a flag or option (e.g. <code>./build/bin/r-type_client --help</code>).</p>
+      </section>
+
+      <section id="management-events">
+        <div class="meta">Section: Managing Events</div>
+        <h2>Managing Events</h2>
+        <p>The Rocket engine handles events using a <code>std::queue</code>. Iterate the queue and process each event until it's empty.</p>
+        <pre><code>void Menu::handleEvents(std::queue&lt;rocket::Event&gt; &amp;evtqueue)
+{
+    while (!evtqueue.empty()) {
+        rocket::Event evt = evtqueue.front();
+        evtqueue.pop();
+
+        // handle event
+        // e.g.: if (evt.type == rocket::Event::KeyPressed) { ... }
+    }
+}
+</code></pre>
+        <p>Note: you don't need to handle the window-closed event here — the engine already manages it.</p>
+      </section>
+
+      <section id="create-scene">
+        <div class="meta">Section: Create a scene</div>
+        <h2>Create a scene for your game</h2>
+        <p>The engine provides a base scene interface to make creating and using scenes easier.</p>
+
+        <h3>Sample scene header</h3>
+        <pre><code>#ifndef CLIENT_CORE_MENU_HPP_
+#define CLIENT_CORE_MENU_HPP_
+
+#include "Wrapper/Engine.hpp"
+#include &lt;queue&gt;
+
+class Menu : public rocket::Render::ClientScene {
+ public:
+    Menu(rocket::Engine &engine);
+    ~Menu() override {}
+
+    void initResources() override;
+    void initSystems() override;
+    void initEntities() override;
+
+    void onCall() override;
+    void onExit() override;
+
+    void handleEvents(std::queue&lt;rocket::Event&gt; &amp;evtqueue) override;
+    void update(float dt) override;
+};
+
+#endif /* !CLIENT_CORE_MENU_HPP_ */
+</code></pre>
+
+        <h3>Lifecycle and callbacks</h3>
+        <ul>
+          <li><strong>On initiation</strong>
+            <ul>
+              <li><code>initResources()</code> — initialize scene resources.</li>
+              <li><code>initSystems()</code> — register and initialize systems that act on components.</li>
+              <li><code>initEntities()</code> — create and configure entities used by the scene.</li>
+            </ul>
+          </li>
+          <li><strong>At runtime</strong>
+            <ul>
+              <li><code>onCall()</code> — called when the scene becomes active.</li>
+              <li><code>onExit()</code> — called when the scene is exited.</li>
+              <li><code>handleEvents()</code> — process in-game events.</li>
+              <li><code>update(float dt)</code> — update scene logic each frame.</li>
+            </ul>
+          </li>
+        </ul>
+
+        <h3>Registering systems</h3>
+        <p>In <code>initSystems()</code>, register systems using:</p>
+        <pre><code>// example: register a custom system
+registerSystem&lt;YOUR::SYSTEM&gt;(_engine);
+</code></pre>
+        <p>Requirement: the system must derive from <code>ECS::ISystem</code>.</p>
+
+        <p class="placeholder">You can register engine-provided systems or your own custom systems.</p>
+      </section>
+
+      <section id="input-handling">
+        <div class="meta">Section: Input Handling</div>
+        <h2>Input Handling</h2>
+        <p>Keyboard/mouse input handling and key mapping via the <code>InputSystem</code>.</p>
+
+        <h3>ADDING NEW KEYMAPS</h3>
+        <p>Adding new keymaps is done during the InputSystem initialization. Create a <code>KeyBindMapping</code> object and add your personal keybinds alongside existing ones. Example:</p>
+        <pre><code>{
+    rocket::KeyBindMapping kMap;
+    kMap.addKeybind(rocket::Key::J, [](float dt, bool pushed) {
+        if (pushed) std::cout &lt;&lt; "YOU PRESSED J" &lt;&lt; std::endl;
+    });
+
+    registerSystem&lt;rocket::ECS::System::InputSystem&gt;(_engine, kMap);
+}
+</code></pre>
+        <p>The callback passed will be invoked each loop; the <code>pushed</code> parameter is <code>true</code> while the key is pressed and <code>false</code> when released.</p>
+        <p class="placeholder">Tip: separate mapping (key → callback) from game logic to make testing and reuse easier.</p>
+      </section>
+
+      <section id="assets-management">
+        <div class="meta">Section: Assets management</div>
+        <h2>Assets management</h2>
+        <p>The engine manages assets with a resource manager. Register textures and music in <code>initResources()</code> of each scene, providing a unique id and a file path.</p>
+
+        <h3>Useful methods</h3>
+        <ul>
+          <li><code>registerMusic(id, path)</code> — register a music track in the engine.</li>
+          <li><code>registerTexture(id, path)</code> — register a texture.</li>
+        </ul>
+
+        <h3>Example</h3>
+        <pre><code>// register resources in initResources()
+_engine._renderer-&gt;registerMusic(1, "assets/battle_theme.mp3");
+_engine._renderer-&gt;registerTexture(ResourceName::SpaceShip, "assets/r-typesheet42.gif");
+</code></pre>
+
+      </section>
+
+      <footer>
+      </footer>
+    </main>
+  </div>
+
+
+  <script>
+    document.documentElement.style.scrollBehavior = 'smooth';
+
+    const toc = document.getElementById('toc');
+    const links = Array.from(toc.querySelectorAll('a'));
+    const sections = Array.from(document.querySelectorAll('main section'));
+    const search = document.getElementById('search');
+    const matchCount = document.getElementById('matchCount');
+
+    function filterTOC(q){
+      const s = (q||'').trim().toLowerCase();
+      let count = 0;
+      links.forEach(a=>{
+        const text = a.textContent.trim().toLowerCase();
+        if(!s || text.includes(s)){
+          a.classList.remove('hidden');
+          count++;
+        } else {
+          a.classList.add('hidden');
+        }
+      });
+      sections.forEach(sec=>{
+        const txt = (sec.textContent||'').toLowerCase();
+        if(s && txt.includes(s)){
+          sec.classList.add('match');
+        } else {
+          sec.classList.remove('match');
+        }
+      });
+      matchCount.textContent = count;
+    }
+
+    search.addEventListener('input', e=>filterTOC(e.target.value));
+
+    window.addEventListener('keydown', e=>{
+      if(e.key === '/'){
+        if(document.activeElement !== search){
+          e.preventDefault();
+          search.focus();
+          search.select();
+        }
+      }
+    });
+
+    search.addEventListener('keydown', e=>{
+      if(e.key === 'Enter'){
+        const first = links.find(a=>!a.classList.contains('hidden'));
+        if(first){ first.click(); first.focus(); }
+      }
+    });
+
+    const observer = new IntersectionObserver(entries=>{
+      entries.forEach(entry=>{
+        const id = entry.target.id;
+        const link = toc.querySelector(`a[href$="#${id}"]`);
+        if(entry.isIntersecting){
+          links.forEach(a=>a.classList.remove('active'));
+          if(link) link.classList.add('active');
+        }
+      });
+    },{root:null,rootMargin:'-30% 0px -55% 0px',threshold:0});
+    sections.forEach(s=>observer.observe(s));
+
+    document.getElementById('toTop').addEventListener('click', ()=>window.scrollTo({top:0,behavior:'smooth'}));
+
+    links.forEach(a=>{
+      a.addEventListener('click', (ev)=>{
+        setTimeout(()=>{
+          const id = a.getAttribute('href').replace('#','');
+          const target = document.getElementById(id);
+          if(target){ target.setAttribute('tabindex','-1'); target.focus(); }
+        },120);
+      });
+    });
+
+    filterTOC('');
+
+    if(location.hash){
+      const a = toc.querySelector(`a[href$="${location.hash}"]`);
+      if(a){ a.classList.remove('hidden'); a.click(); }
+    }
+  </script>
+</body>
+</html>
